@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Visita Inicial a Colegio</title>
+<style>
+  :root{
+    --navy:#1F3864; --blue:#2E5496; --light:#D9E1F2; --gray:#F2F2F2;
+    --green:#2E7D32; --amber:#B7791F; --red:#C0392B; --line:#d7dde7;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:#eef1f6; color:#1f2733; font-size:16px; line-height:1.4; padding-bottom:90px;}
+  header{position:sticky; top:0; z-index:20; background:var(--navy); color:#fff;
+    padding:14px 16px; box-shadow:0 2px 8px rgba(0,0,0,.18);}
+  header h1{margin:0; font-size:17px; font-weight:700;}
+  header .sub{font-size:12px; opacity:.8; margin-top:2px;}
+  header .who{font-size:13px; margin-top:6px; opacity:.95; min-height:16px;}
+  .wrap{padding:14px; max-width:680px; margin:0 auto;}
+  .card{background:#fff; border-radius:14px; box-shadow:0 1px 4px rgba(20,30,50,.08);
+    margin:0 0 16px; overflow:hidden;}
+  .card > h2{margin:0; background:var(--blue); color:#fff; font-size:15px; font-weight:700;
+    padding:12px 14px; display:flex; align-items:center; gap:8px;}
+  .card .body{padding:6px 14px 14px;}
+  .field{margin-top:12px;}
+  .field label{display:block; font-size:13px; font-weight:600; color:var(--navy); margin-bottom:5px;}
+  input, select, textarea{width:100%; font-size:16px; font-family:inherit; padding:11px 12px;
+    border:1px solid var(--line); border-radius:10px; background:#fff; color:#1f2733; outline:none;}
+  input:focus, select:focus, textarea:focus{border-color:var(--blue); box-shadow:0 0 0 3px rgba(46,84,150,.12);}
+  textarea{resize:vertical; min-height:46px;}
+  select{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232E5496' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; padding-right:34px;}
+  .item{padding:12px 0; border-bottom:1px solid #eef1f6;}
+  .item:last-child{border-bottom:none;}
+  .item .name{font-size:14.5px; font-weight:600; margin-bottom:8px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .item .nota{margin-top:8px;}
+  .item .cant{margin-top:8px;}
+  .estado{font-weight:600;}
+  .estado option{font-weight:600;}
+  select[data-estado="Bueno"]{border-color:var(--green); color:var(--green);}
+  select[data-estado="Regular"]{border-color:var(--amber); color:var(--amber);}
+  select[data-estado="Malo"]{border-color:var(--red); color:var(--red);}
+  .aula{border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; background:#fbfcfe;}
+  .aula .top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .aula .top b{color:var(--navy); font-size:14px;}
+  .del{background:none; border:none; color:var(--red); font-size:13px; font-weight:600; padding:4px 6px;}
+  .calc{display:flex; gap:14px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);
+    font-size:13px;}
+  .calc span b{display:block; font-size:18px; color:var(--navy);}
+  .addbtn{width:100%; margin-top:12px; padding:12px; border:1.5px dashed var(--blue); background:#fff;
+    color:var(--blue); font-weight:700; border-radius:10px; font-size:15px;}
+  .totals{margin-top:14px; background:var(--navy); color:#fff; border-radius:12px; padding:14px;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;}
+  .totals div small{display:block; font-size:11px; opacity:.8;}
+  .totals div b{font-size:20px;}
+  .matric{margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .disp{background:var(--green); color:#fff; border-radius:10px; padding:10px; text-align:center;}
+  .disp.neg{background:var(--red);}
+  .disp small{display:block; font-size:11px; opacity:.85;}
+  .disp b{font-size:20px;}
+  details.idx{margin-top:12px; border:1px solid var(--line); border-radius:10px; padding:4px 12px; background:#fbfcfe;}
+  details.idx summary{font-size:13px; font-weight:600; color:var(--blue); padding:8px 0; cursor:pointer;}
+  details.idx .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 0 12px;}
+  .note{font-size:11.5px; color:#7b8694; margin-top:10px; line-height:1.45;}
+  .empty{font-size:13px; color:#8a93a1; padding:10px 0;}
+  .srow{display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fbfcfe;}
+  .srow .sinfo b{display:block; font-size:14px; color:var(--navy);}
+  .srow .sinfo small{font-size:11.5px; color:#8a93a1;}
+  .srow .sact{display:flex; gap:6px; flex:0 0 auto;}
+  .srow .sact button{border:none; border-radius:8px; padding:8px 12px; font-size:13px; font-weight:600;
+    background:var(--blue); color:#fff;}
+  .srow .sact button.x{background:#f3d6d3; color:var(--red); padding:8px 10px;}
+  footer{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom)); z-index:30; display:flex; gap:10px;
+    max-width:680px; margin:0 auto;}
+  .btn{flex:1; padding:14px; border:none; border-radius:12px; font-size:15px; font-weight:700;}
+  .btn.primary{background:var(--green); color:#fff;}
+  .btn.export{background:var(--blue); color:#fff;}
+  .saved{position:fixed; bottom:78px; left:50%; transform:translateX(-50%); z-index:40;
+    background:var(--navy); color:#fff; font-size:13px; padding:9px 16px; border-radius:20px;
+    box-shadow:0 3px 12px rgba(0,0,0,.25);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Checklist de Visita Inicial</h1>
+  <div class="sub">Verificación de capacidades, instalaciones y cupo</div>
+  <div class="who" id="whoLine"></div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<footer>
+  <button class="btn primary" id="btnSave">💾 Guardar visita</button>
+  <button class="btn export" id="btnExport">⬇ Excel</button>
+</footer>
+<div class="saved" id="savedMsg" style="display:none;"></div>
+
+<script>
+/* ---------- Modelo de datos ---------- */
+const DATOS = [
+  ["colegio","Nombre del colegio","text"],
+  ["direccion","Dirección / Ubicación","text"],
+  ["ciudad","Ciudad / Estado","text"],
+  ["fecha","Fecha de la visita","date"],
+  ["evaluador","Nombre del evaluador","text"],
+  ["contacto","Persona que atiende / contacto","text"],
+  ["telcorreo","Teléfono / Correo","text"],
+  ["niveles","Niveles educativos que ofrece","text"],
+  ["turnos","Turnos (matutino / vespertino)","text"],
+  ["matriculaRep","Matrícula actual reportada (alumnos)","number"],
+  ["antiguedad","Antigüedad del plantel (años)","number"],
+  ["tenencia","Tenencia (propio / renta)","text"],
+  ["terreno","Superficie del terreno (m²)","number"],
+  ["construida","Superficie construida (m²)","number"],
+];
+
+const NIVELES = ["Preescolar","Primaria","Secundaria","Bachillerato / Media"];
+const INDICES = {"Preescolar":1.40,"Primaria":1.13,"Secundaria":1.13,"Bachillerato / Media":1.20};
+const CUPO_MAX = 45; // tope de alumnos por aula (INIFED)
+
+const CHECKLIST = [
+  ["Infraestructura física", [
+    ["Aulas","Número total de aulas"],
+    ["Aulas","Estado general (pisos, paredes, techos)"],
+    ["Aulas","Iluminación natural y artificial"],
+    ["Aulas","Ventilación / clima"],
+    ["Aulas","Mobiliario (estado y cantidad)"],
+    ["Espacios académicos","Biblioteca"],
+    ["Espacios académicos","Sala(s) de cómputo"],
+    ["Espacios académicos","Laboratorios (ciencias, idiomas)"],
+    ["Espacios académicos","Talleres / aulas especiales"],
+    ["Espacios académicos","Auditorio / salón de usos múltiples"],
+    ["Áreas comunes","Patio(s) / áreas de recreo"],
+    ["Áreas comunes","Canchas deportivas"],
+    ["Áreas comunes","Áreas verdes / jardines"],
+    ["Áreas comunes","Cafetería / comedor / cooperativa"],
+    ["Servicios","Sanitarios (cantidad y estado)"],
+    ["Servicios","Sanitarios separados por nivel/género"],
+    ["Servicios","Oficinas administrativas"],
+    ["Servicios","Estacionamiento"],
+    ["Servicios","Bardas / control de acceso perimetral"],
+  ]],
+  ["Seguridad y normatividad", [
+    ["Protección civil","Salidas de emergencia señalizadas"],
+    ["Protección civil","Extintores vigentes y visibles"],
+    ["Protección civil","Rutas de evacuación marcadas"],
+    ["Protección civil","Puntos de reunión señalizados"],
+    ["Protección civil","Botiquín / enfermería"],
+    ["Protección civil","Detectores de humo / alarmas"],
+    ["Documentación","Permiso de protección civil vigente"],
+    ["Documentación","Licencia de uso de suelo"],
+    ["Documentación","Programa interno de protección civil"],
+    ["Documentación","Reconocimiento de validez oficial (RVOE/SEP)"],
+    ["Accesibilidad","Rampas para personas con discapacidad"],
+    ["Accesibilidad","Accesos amplios / sin obstáculos"],
+    ["Accesibilidad","Señalización general del plantel"],
+  ]],
+  ["Tecnología y servicios", [
+    ["Conectividad","Internet / WiFi (cobertura)"],
+    ["Conectividad","Equipos de cómputo (cantidad y estado)"],
+    ["Conectividad","Proyectores / pizarrones interactivos"],
+    ["Conectividad","Equipo audiovisual"],
+    ["Servicios básicos","Suministro de agua"],
+    ["Servicios básicos","Energía eléctrica (instalación)"],
+    ["Servicios básicos","Cisterna / tinacos"],
+    ["Servicios básicos","Drenaje"],
+    ["Servicios básicos","Recolección de basura"],
+    ["Entorno","Acceso por transporte público"],
+    ["Entorno","Vías de acceso / vialidades"],
+    ["Entorno","Competencia de colegios cercanos"],
+    ["Entorno","Seguridad de la zona"],
+  ]],
+];
+
+const NOTAS = [
+  ["n_impresion","Impresión general del plantel"],
+  ["n_fortalezas","Principales fortalezas observadas"],
+  ["n_debilidades","Principales debilidades / focos rojos"],
+  ["n_reparaciones","Reparaciones o adecuaciones necesarias"],
+  ["n_entorno","Observaciones del entorno y ubicación"],
+  ["n_recomendacion","Recomendación preliminar"],
+];
+
+const ESTADOS = ["","Bueno","Regular","Malo","No aplica"];
+const STORE_KEY = "visitaColegio_v1";
+
+/* ---------- Render ---------- */
+const app = document.getElementById("app");
+
+function card(title, icon){
+  const c=document.createElement("div"); c.className="card";
+  c.innerHTML=`<h2>${icon} ${title}</h2><div class="body"></div>`;
+  app.appendChild(c); return c.querySelector(".body");
+}
+
+// 0. Visitas guardadas
+const bSaved = card("Mis visitas guardadas","💾");
+bSaved.innerHTML=`
+  <div class="note" style="margin-top:8px">Guarda cada colegio aquí, dentro de la página, para abrirlo o compararlo después (además de descargarlo a Excel).</div>
+  <div style="font-size:12px;color:#2E5496;font-weight:700;margin:10px 0 4px;">Guardadas: <span id="savedCount">0</span></div>
+  <div id="savedList"></div>
+  <button class="addbtn" id="btnNew" style="border-color:#C0392B;color:#C0392B;margin-top:10px">＋ Nueva visita (limpiar)</button>
+`;
+
+// 1. Datos generales
+const bDatos = card("Datos generales","📋");
+DATOS.forEach(([id,label,type])=>{
+  const f=document.createElement("div"); f.className="field";
+  f.innerHTML=`<label for="${id}">${label}</label><input id="${id}" type="${type}" data-key="${id}">`;
+  bDatos.appendChild(f);
+});
+
+// 2. Cupo y capacidad
+const bCupo = card("Cupo y capacidad","📐");
+bCupo.innerHTML=`
+  <div class="note">Mide cada aula (largo × ancho) y elige el nivel. El cupo se calcula solo, con tope de 45 alumnos por aula (INIFED).</div>
+  <div id="aulas"></div>
+  <button class="addbtn" id="addAula">＋ Agregar aula</button>
+  <div class="totals">
+    <div><small>Aulas</small><b id="tAulas">0</b></div>
+    <div><small>Área total m²</small><b id="tArea">0</b></div>
+    <div><small>Cupo total</small><b id="tCupo">0</b></div>
+  </div>
+  <div class="matric">
+    <div class="field" style="margin-top:0"><label>Matrícula actual</label><input id="matriculaCalc" type="number" inputmode="numeric"></div>
+    <div class="disp" id="dispBox"><small>Espacio disponible</small><b id="tDisp">—</b></div>
+  </div>
+  <details class="idx">
+    <summary>⚙ Ajustar índice m²/alumno</summary>
+    <div class="grid" id="idxGrid"></div>
+    <div class="note">Valores de referencia INIFED (primaria/secundaria urbana 1.13; rural 1.04). El cupo oficial lo define el instructivo de incorporación de cada estado y protección civil.</div>
+  </details>
+  <div class="note">El cupo mostrado es una <b>estimación</b>; confírmalo con la norma local antes de decidir.</div>
+`;
+const idxGrid=document.getElementById("idxGrid");
+NIVELES.forEach(n=>{
+  const f=document.createElement("div"); f.className="field"; f.style.marginTop="0";
+  f.innerHTML=`<label>${n}</label><input type="number" step="0.05" min="0.1" value="${INDICES[n]}" data-idx="${n}">`;
+  idxGrid.appendChild(f);
+});
+idxGrid.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{
+  INDICES[inp.dataset.idx]=parseFloat(inp.value)||0; recalc(); save();
+}));
+
+let aulaSeq=0;
+function addAula(data){
+  data=data||{};
+  aulaSeq++;
+  const div=document.createElement("div"); div.className="aula";
+  const opts=NIVELES.map(n=>`<option ${data.nivel===n?"selected":""}>${n}</option>`).join("");
+  div.innerHTML=`
+    <div class="top"><b>Aula <span class="anum"></span></b><button class="del">Quitar ✕</button></div>
+    <div class="field" style="margin-top:0"><label>Identificación (ej. Aula 1A)</label><input class="aId" type="text" value="${data.id||""}"></div>
+    <div class="row2" style="margin-top:10px">
+      <div class="field" style="margin-top:0"><label>Largo (m)</label><input class="aL" type="number" inputmode="decimal" step="0.1" value="${data.l||""}"></div>
+      <div class="field" style="margin-top:0"><label>Ancho (m)</label><input class="aW" type="number" inputmode="decimal" step="0.1" value="${data.w||""}"></div>
+    </div>
+    <div class="field"><label>Nivel</label><select class="aN"><option value=""></option>${opts}</select></div>
+    <div class="calc"><span>Área<b class="aArea">—</b></span><span>Cupo estimado<b class="aCupo">—</b></span></div>
+  `;
+  document.getElementById("aulas").appendChild(div);
+  div.querySelector(".del").addEventListener("click",()=>{div.remove(); renumber(); recalc(); save();});
+  div.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{recalc(); save();}));
+  renumber();
+}
+function renumber(){
+  document.querySelectorAll("#aulas .aula .anum").forEach((s,i)=>s.textContent=i+1);
+}
+document.getElementById("addAula").addEventListener("click",()=>{addAula(); recalc(); save();});
+
+function recalc(){
+  let nA=0, area=0, cupo=0;
+  document.querySelectorAll("#aulas .aula").forEach(div=>{
+    const l=parseFloat(div.querySelector(".aL").value)||0;
+    const w=parseFloat(div.querySelector(".aW").value)||0;
+    const niv=div.querySelector(".aN").value;
+    const a=l*w;
+    let cu=0;
+    if(a>0 && niv && INDICES[niv]>0){ cu=Math.min(Math.floor(a/INDICES[niv]), CUPO_MAX); }
+    div.querySelector(".aArea").textContent = a>0 ? a.toFixed(1) : "—";
+    div.querySelector(".aCupo").textContent = cu>0 ? cu : "—";
+    if(l>0&&w>0) nA++;
+    area+=a; cupo+=cu;
+  });
+  document.getElementById("tAulas").textContent=nA;
+  document.getElementById("tArea").textContent=area.toFixed(1);
+  document.getElementById("tCupo").textContent=cupo;
+  const mat=parseFloat(document.getElementById("matriculaCalc").value);
+  const box=document.getElementById("dispBox"), disp=document.getElementById("tDisp");
+  if(!isNaN(mat)){ const dd=cupo-mat; disp.textContent=dd; box.classList.toggle("neg",dd<0); }
+  else { disp.textContent="—"; box.classList.remove("neg"); }
+}
+document.getElementById("matriculaCalc").addEventListener("input",()=>{recalc(); save();});
+
+// 3. Checklist
+const cardIcons={"Infraestructura física":"🏫","Seguridad y normatividad":"🛡️","Tecnología y servicios":"💻"};
+CHECKLIST.forEach(([title,items])=>{
+  const b=card(title, cardIcons[title]||"✔");
+  let curSec=null;
+  items.forEach(([sec,name],i)=>{
+    if(sec!==curSec){
+      curSec=sec;
+      const h=document.createElement("div");
+      h.style.cssText="font-size:12px;font-weight:700;color:#2E5496;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px;";
+      h.textContent=sec; b.appendChild(h);
+    }
+    const key=title.slice(0,3)+"_"+i;
+    const hasCant = (title==="Infraestructura física");
+    const it=document.createElement("div"); it.className="item";
+    const opts=ESTADOS.map(e=>`<option value="${e}">${e||"— Estado —"}</option>`).join("");
+    it.innerHTML=`
+      <div class="name">${name}</div>
+      <select class="estado" data-key="est_${key}">${opts}</select>
+      ${hasCant?`<input class="cant" type="text" inputmode="numeric" placeholder="Cantidad / No." data-key="cant_${key}">`:""}
+      <textarea class="nota" placeholder="Observaciones" data-key="not_${key}"></textarea>`;
+    const sel=it.querySelector("select");
+    sel.addEventListener("change",()=>{sel.setAttribute("data-estado",sel.value); save();});
+    it.querySelector("textarea").addEventListener("input",save);
+    const cantEl=it.querySelector(".cant"); if(cantEl) cantEl.addEventListener("input",save);
+    b.appendChild(it);
+    sel.dataset.section=title; sel.dataset.sub=sec; sel.dataset.name=name;
+  });
+});
+
+// 4. Notas
+const bNotas = card("Notas y conclusiones","📝");
+NOTAS.forEach(([id,label])=>{
+  const f=document.createElement("div"); f.className="field";
+  f.innerHTML=`<label>${label}</label><textarea data-key="${id}"></textarea>`;
+  bNotas.appendChild(f);
+});
+
+/* ---------- Persistencia (auto-guardado del borrador) ---------- */
+function gatherState(){
+  const s={fields:{}, idx:{}, aulas:[]};
+  document.querySelectorAll("[data-key]").forEach(el=>s.fields[el.dataset.key]=el.value);
+  Object.keys(INDICES).forEach(k=>s.idx[k]=INDICES[k]);
+  document.querySelectorAll("#aulas .aula").forEach(div=>{
+    s.aulas.push({id:div.querySelector(".aId").value, l:div.querySelector(".aL").value,
+      w:div.querySelector(".aW").value, nivel:div.querySelector(".aN").value});
+  });
+  s.matriculaCalc=document.getElementById("matriculaCalc").value;
+  return s;
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(gatherState())); }catch(e){} }
+function applyState(s){
+  if(!s) return;
+  Object.entries(s.idx||{}).forEach(([k,v])=>{INDICES[k]=v;});
+  idxGrid.querySelectorAll("input").forEach(i=>{ if(s.idx&&s.idx[i.dataset.idx]!=null) i.value=s.idx[i.dataset.idx]; });
+  document.getElementById("aulas").innerHTML=""; aulaSeq=0;
+  (s.aulas&&s.aulas.length?s.aulas:[{}]).forEach(a=>addAula(a));
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    if(s.fields&&s.fields[el.dataset.key]!=null){ el.value=s.fields[el.dataset.key]; }
+    else { el.value=""; }
+    if(el.classList.contains("estado")) el.setAttribute("data-estado",el.value);
+  });
+  document.getElementById("matriculaCalc").value=s.matriculaCalc||"";
+  recalc(); updateWho();
+}
+function clearForm(){
+  document.querySelectorAll("[data-key]").forEach(el=>{ el.value=""; if(el.classList.contains("estado")) el.removeAttribute("data-estado"); });
+  document.getElementById("matriculaCalc").value="";
+  document.getElementById("aulas").innerHTML=""; aulaSeq=0;
+  addAula(); recalc(); updateWho();
+}
+function load(){
+  let s=null;
+  try{ s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); }catch(e){}
+  if(!s){ addAula(); recalc(); return; }
+  applyState(s);
+}
+
+/* ---------- Visitas guardadas (multi-colegio) ---------- */
+const SAVED_KEY="visitaColegio_saved";
+function getSaved(){ try{ return JSON.parse(localStorage.getItem(SAVED_KEY)||"[]"); }catch(e){ return []; } }
+function setSaved(arr){ try{ localStorage.setItem(SAVED_KEY, JSON.stringify(arr)); }catch(e){} }
+function flash(msg){
+  const m=document.getElementById("savedMsg"); m.style.display="block"; m.textContent=msg;
+  clearTimeout(window.__ft); window.__ft=setTimeout(()=>{ m.style.display="none"; }, 2500);
+}
+function saveVisit(){
+  const name=(document.getElementById("colegio").value||"").trim();
+  if(!name){ alert("Escribe el nombre del colegio antes de guardar."); document.getElementById("colegio").focus(); return; }
+  const fecha=document.getElementById("fecha").value||"";
+  const arr=getSaved();
+  const i=arr.findIndex(v=>v.name.toLowerCase()===name.toLowerCase() && v.fecha===fecha);
+  const rec={ id:(i>=0?arr[i].id:"v"+Date.now()), name, fecha,
+    savedAt:new Date().toLocaleString("es-MX"), state:gatherState() };
+  if(i>=0) arr[i]=rec; else arr.push(rec);
+  setSaved(arr); renderSaved();
+  flash(i>=0?"Visita actualizada ✓":"Visita guardada ✓");
+}
+function openVisit(id){
+  const rec=getSaved().find(v=>v.id===id); if(!rec) return;
+  applyState(rec.state); save(); window.scrollTo(0,0); flash("Visita cargada");
+}
+function deleteVisit(id){
+  if(!confirm("¿Borrar esta visita guardada?")) return;
+  setSaved(getSaved().filter(v=>v.id!==id)); renderSaved();
+}
+function newVisit(){
+  if(!confirm("¿Empezar una visita nueva? Se limpia el formulario actual. (Las visitas guardadas NO se borran.)")) return;
+  clearForm(); save(); window.scrollTo(0,0); flash("Formulario limpio");
+}
+function renderSaved(){
+  const arr=getSaved(), box=document.getElementById("savedList");
+  document.getElementById("savedCount").textContent=arr.length;
+  if(!arr.length){ box.innerHTML='<div class="empty">Aún no hay visitas guardadas. Llena los datos y toca "Guardar visita".</div>'; return; }
+  box.innerHTML=arr.map(v=>`<div class="srow"><div class="sinfo"><b>${esc(v.name)}</b><small>${esc(v.fecha||"sin fecha")} · ${esc(v.savedAt||"")}</small></div><div class="sact"><button data-open="${v.id}">Abrir</button><button class="x" data-del="${v.id}">✕</button></div></div>`).join("");
+  box.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openVisit(b.dataset.open)));
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>deleteVisit(b.dataset.del)));
+}
+document.getElementById("btnSave").addEventListener("click",saveVisit);
+document.getElementById("btnNew").addEventListener("click",newVisit);
+
+/* ---------- Encabezado dinámico ---------- */
+function updateWho(){
+  const col=document.getElementById("colegio").value;
+  const f=document.getElementById("fecha").value;
+  document.getElementById("whoLine").textContent=[col,f].filter(Boolean).join(" · ");
+}
+document.getElementById("colegio").addEventListener("input",updateWho);
+document.getElementById("fecha").addEventListener("input",updateWho);
+
+/* ---------- Exportar a Excel ---------- */
+function esc(s){return (s==null?"":String(s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function exportExcel(){
+  recalc();
+  const navy="#1F3864", light="#D9E1F2";
+  let rows="";
+  const titleRow=(t)=>`<tr><td colspan="5" style="background:${navy};color:#fff;font-weight:bold;font-size:13px;padding:6px;">${esc(t)}</td></tr>`;
+  const hdr=(...cols)=>`<tr>${cols.map(x=>`<td style="background:${light};font-weight:bold;border:1px solid #bbb;padding:4px;">${esc(x)}</td>`).join("")}</tr>`;
+  const td=(v,bold)=>`<td style="border:1px solid #ccc;padding:4px;${bold?'font-weight:bold;':''}">${esc(v)}</td>`;
+
+  rows+=titleRow("DATOS GENERALES");
+  DATOS.forEach(([id,label])=>{ rows+=`<tr>${td(label,true)}<td colspan="4" style="border:1px solid #ccc;padding:4px;">${esc(document.getElementById(id).value)}</td></tr>`; });
+
+  rows+=`<tr><td colspan="5">&nbsp;</td></tr>`+titleRow("CUPO Y CAPACIDAD");
+  rows+=hdr("Aula","Área (m²)","Nivel","Cupo estimado","");
+  document.querySelectorAll("#aulas .aula").forEach((div,i)=>{
+    const id=div.querySelector(".aId").value||("Aula "+(i+1));
+    const l=parseFloat(div.querySelector(".aL").value)||0, w=parseFloat(div.querySelector(".aW").value)||0;
+    const niv=div.querySelector(".aN").value, a=l*w;
+    const cu=(a>0&&niv&&INDICES[niv]>0)?Math.min(Math.floor(a/INDICES[niv]), CUPO_MAX):"";
+    rows+=`<tr>${td(id)}${td(a>0?a.toFixed(1):"")}${td(niv)}${td(cu,true)}${td("")}</tr>`;
+  });
+  rows+=`<tr><td style="background:${navy};color:#fff;font-weight:bold;padding:4px;">TOTAL</td>${td(document.getElementById("tArea").textContent)}${td(document.getElementById("tAulas").textContent+" aulas")}<td style="background:${navy};color:#fff;font-weight:bold;padding:4px;">${esc(document.getElementById("tCupo").textContent)}</td>${td("")}</tr>`;
+  rows+=`<tr>${td("Matrícula actual",true)}${td(document.getElementById("matriculaCalc").value)}${td("Disponible",true)}${td(document.getElementById("tDisp").textContent,true)}${td("")}</tr>`;
+  rows+=`<tr>${td("Índices m²/alumno",true)}<td colspan="4" style="border:1px solid #ccc;padding:4px;">${esc(NIVELES.map(n=>n+": "+INDICES[n]).join("  |  "))}</td></tr>`;
+
+  const bySection={};
+  document.querySelectorAll("select.estado").forEach(sel=>{
+    const sec=sel.dataset.section; if(!bySection[sec]) bySection[sec]=[];
+    const p=sel.parentElement;
+    const not=p.querySelector("textarea").value;
+    const cantEl=p.querySelector(".cant"); const cant=cantEl?cantEl.value:"";
+    bySection[sec].push([sel.dataset.sub, sel.dataset.name, sel.value, cant, not]);
+  });
+  Object.entries(bySection).forEach(([sec,items])=>{
+    rows+=`<tr><td colspan="5">&nbsp;</td></tr>`+titleRow(sec.toUpperCase());
+    rows+=hdr("Sección","Aspecto","Estado","Cantidad / No.","Observaciones");
+    items.forEach(([sub,name,est,cant,not])=>{ rows+=`<tr>${td(sub)}${td(name)}${td(est)}${td(cant)}${td(not)}</tr>`; });
+  });
+
+  rows+=`<tr><td colspan="5">&nbsp;</td></tr>`+titleRow("NOTAS Y CONCLUSIONES");
+  NOTAS.forEach(([id,label])=>{ rows+=`<tr>${td(label,true)}<td colspan="4" style="border:1px solid #ccc;padding:4px;">${esc(document.querySelector('[data-key="'+id+'"]').value)}</td></tr>`; });
+
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body><table>${rows}</table></body></html>`;
+  const blob=new Blob(["﻿",html],{type:"application/vnd.ms-excel"});
+  const col=(document.getElementById("colegio").value||"Colegio").replace(/[^\w\s-]/g,"").trim().replace(/\s+/g,"_");
+  const fch=document.getElementById("fecha").value||new Date().toISOString().slice(0,10);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=`Visita_${col}_${fch}.xls`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+document.getElementById("btnExport").addEventListener("click",exportExcel);
+
+window.addEventListener("beforeunload",save);
+
+/* init */
+load();
+renderSaved();
+updateWho();
+</script>
+</body>
+</html>
